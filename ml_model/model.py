@@ -1,5 +1,6 @@
-import joblib
 from pathlib import Path
+
+import joblib
 
 MODEL_PATH = Path(__file__).parent / "model.pkl"
 

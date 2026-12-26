@@ -1,5 +1,12 @@
-from fastapi import FastAPI
+import json
 import logging
+from uuid import uuid4
+
+from fastapi import FastAPI, HTTPException
+from redis.exceptions import RedisError
+
+from api.redis_client import QUEUE_NAME, make_result_key, redis_client
+from api.schemas import CarInput, TaskResponse, TaskResultResponse
 
 logging.basicConfig(
     level=logging.INFO,
@@ -9,8 +16,6 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(title="car price api")
 
-from api.redis_client import redis_client
-from redis.exceptions import RedisError
 @app.get("/health")
 def health_check():
     try:
@@ -24,12 +29,6 @@ def health_check():
             "status":"degraded",
             "redis_connected":False
         }
-
-from api.schemas import CarInput, TaskResultResponse, TaskResponse
-from uuid import uuid4
-import json
-from fastapi import HTTPException
-from api.redis_client import QUEUE_NAME, make_result_key, redis_client
 
 @app.post("/predict", status_code=202, response_model = TaskResponse)
 def predict(car: CarInput) -> TaskResponse:
